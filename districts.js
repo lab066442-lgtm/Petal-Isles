@@ -28,6 +28,7 @@ import {
   shadow,
   batch,
 } from './art.js'
+import { guestQuarter } from './strawberry.js'
 import { shops, available } from './economy.js'
 export const newZones = [
   ['سوق البتلات', 0, 51],
@@ -36,6 +37,7 @@ export const newZones = [
   ['قصر الثلج', 0, -92],
   ['كرنفال الحلوى', 52, 41],
   ['ساحل اللؤلؤ', 80, -11],
+  ['حيّ الفراولة', -33, 64],
 ]
 export function districts(
   scene,
@@ -119,7 +121,7 @@ export function districts(
     [44, 31],
   ])
     sign(x, z)
-  for (let k = 0; k < newZones.length; k++) {
+  for (let k = 0; k < 6; k++) {
     const [, x, z] = newZones[k]
     for (let i of [-1, 1]) {
       lamp(x + i * 4, z + 3.3)
@@ -535,10 +537,25 @@ export function districts(
       ball(crown, mint, 1.253, 0.449, 0, 1.95, 0.323, 0.586).rotation.z = 0.31
     }
   }
+  const quarter = guestQuarter(scene, land, {
+    wall,
+    path,
+    house,
+    tree,
+    garden,
+    bunting,
+    spawn,
+    item,
+    lamp,
+    solids,
+    walls,
+  })
   return {
+    facilities: quarter.facilities,
     plots,
     animate(t, p, s) {
       for (let tick of ticks) tick(t, p, s)
+      quarter.update(t, p, s.inn)
     },
   }
 }

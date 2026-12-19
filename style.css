@@ -1003,3 +1003,387 @@ kbd {
     font-size: 10px;
   }
 }
+
+#cafe {
+  left: calc(var(--x) + var(--shopWidth, 185px) + 8px);
+  top: var(--underQuest, 220px);
+  width: 46px;
+  height: 46px;
+  padding: 5px;
+  background: linear-gradient(160deg, white, #ffcbd7);
+}
+#panel:has(.cafeHeader) {
+  background: linear-gradient(135deg, #fffaf4, #fff5f9 60%, #f2fee9);
+}
+.cafeHeader {
+  color: #98521e;
+  font-size: 15px;
+  line-height: 1.6;
+  background: #fff3d2;
+  border: 1px solid #ffd88c;
+  padding: 4px 8px;
+  border-radius: 14px;
+  letter-spacing: 0.2px;
+}
+#panel .shopTabs button {
+  font-size: 13px;
+}
+#panel .cafeTabs {
+  background: #ffe4ed;
+}
+#panel .storyCover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: flex-start;
+  gap: 15px;
+  text-align: right;
+  overflow: hidden;
+  background: linear-gradient(110deg, #f87c95, #c43c69);
+  color: white;
+  padding: 12px;
+}
+#panel .storyCover:before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: radial-gradient(circle, #fff2 2px, transparent 2.5px) 0 0/17px 17px;
+  z-index: -1;
+}
+#panel .storyCover .portrait {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  border: 3px solid #fffaf3;
+  margin: 0;
+}
+#panel .storyCover strong {
+  display: block;
+  font-size: 16px;
+  padding: 4px 0;
+}
+#panel .storyCover small {
+  color: #fff4db;
+  font-size: 12px;
+}
+#panel .visitCafe {
+  background: #467d70;
+  margin-top: 9px;
+}
+.gardenTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 7px;
+}
+#panel .gardenTitle small,
+#panel small.help {
+  color: #8c5e75;
+}
+.harvest,
+.palettes,
+.materialGrid,
+.decorList,
+.guestGrid,
+.cafePair {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 11px;
+}
+.cafePair,
+.decorList,
+.guestGrid {
+  grid-template-columns: repeat(2, 1fr);
+}
+#panel .harvest button,
+#panel .ingredientBox,
+#panel .palettes button,
+#panel .guestGrid button,
+#panel .decorList button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 3px;
+  font-size: 14px;
+}
+#panel .crop:disabled {
+  opacity: 0.84;
+}
+#panel .crop .fill {
+  width: 83%;
+  height: 6px;
+  margin: 5px 0 3px;
+}
+#panel .crop span {
+  font-size: 12px;
+  color: #b94d67;
+  line-height: 1.55;
+}
+.ingredient {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 1px #86445a20);
+}
+#panel .cafePair button {
+  margin: 3px 0;
+  padding: 9px 3px;
+  font-size: 14px;
+}
+#panel .softLink {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  color: #b43962;
+  margin: 6px 0 0;
+  padding: 5px;
+}
+.special,
+.qualityRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffecd1;
+  border-radius: 14px;
+  padding: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+#panel .special button {
+  font-size: 11px;
+  margin: 0;
+  padding: 5px 9px;
+  width: auto;
+  border-radius: 11px;
+}
+#panel .dishLine {
+  display: grid;
+  grid-template-columns: 45px 1fr auto;
+  align-items: center;
+  text-align: right;
+  padding: 8px 10px;
+  gap: 7px;
+  font-size: 14px;
+}
+#panel .dishLine small {
+  font-size: 11px;
+  color: #8a6279;
+}
+#panel .dishLine span {
+  background: #e0f8f2;
+  color: #27745f;
+  padding: 6px 9px;
+  border-radius: 14px;
+  font-size: 12px;
+}
+.cafeName {
+  font-size: 17px;
+  margin: 12px 0;
+}
+#panel .missing {
+  background: #ffe4e2;
+  border-color: #f8b0ab;
+}
+.qualityRow {
+  justify-content: center;
+  margin: 14px 0;
+}
+.mixBowl {
+  background: radial-gradient(circle, #fffdf6 52%, #ffd6de 53% 60%, #faf8f2 61% 69%, transparent 70%);
+  height: 135px;
+  width: 135px;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  filter: drop-shadow(0 5px 4px #703d5621);
+}
+.mixBowl svg {
+  height: 70px;
+  width: 70px;
+  animation: stir 1.5s ease-in-out infinite;
+}
+.mixBowl.cooked svg {
+  animation: none;
+}
+@keyframes stir {
+  0%,
+  100% {
+    transform: translateX(8px) rotate(15deg);
+  }
+  50% {
+    transform: translateX(-8px) rotate(-15deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mixBowl svg {
+    animation: none;
+  }
+}
+.cookTrack {
+  position: relative;
+  height: 28px;
+  background: linear-gradient(
+    90deg,
+    #f5c1c6 20.7%,
+    #76dfbf 20.7% 35.5%,
+    #ffbf3b 35.5% 64.5%,
+    #76dfbf 64.5% 79.3%,
+    #f5c1c6 79.3%
+  );
+  border: 3px solid white;
+  border-radius: 30px;
+  margin: 20px 7px 13px;
+}
+.cookTrack span {
+  position: absolute;
+  width: 11px;
+  height: 43px;
+  top: -10px;
+  transform: translateX(-50%);
+  background: var(--plum);
+  border-radius: 10px;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px #762e5766;
+}
+.cookTrack i {
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  background: #fff9;
+}
+.timingMarks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.timingMarks span {
+  font-size: 13px;
+  border-radius: 17px;
+  background: #fbcfd6;
+  padding: 2px 8px;
+}
+.timingMarks .hit2 {
+  background: #ffdf98;
+}
+.timingMarks .hit1 {
+  background: #91efd3;
+}
+#panel .timeButton {
+  padding: 15px;
+  touch-action: manipulation;
+}
+#panel .guestGrid button.waiting {
+  background: #f5eaf0;
+}
+#panel .guestGrid .portrait {
+  width: 57px;
+  height: 57px;
+  margin: 0 0 5px;
+}
+#panel .guestGrid span,
+#panel .friend span {
+  color: #da4974;
+  letter-spacing: 1.5px;
+  display: block;
+  font:
+    900 16px N,
+    sans-serif;
+}
+#panel .friend .portrait {
+  width: 80px;
+  height: 80px;
+}
+#panel p.guestWords {
+  font-size: 14px;
+  margin: 12px 0;
+  background: white;
+  border-radius: 20px;
+  padding: 10px;
+}
+.palettes i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px #be698739;
+}
+#panel .palettes button {
+  font-size: 11px;
+}
+#panel .decorList button.purchased {
+  background: #dcf9eb;
+  opacity: 1;
+  color: #327861;
+}
+.cafeMsg {
+  color: #c13e5a;
+  font-weight: 900;
+}
+@media (max-width: 820px), (max-height: 540px) {
+  #cafe {
+    top: var(--underQuest, 150px);
+    height: 37px;
+    width: 37px;
+  }
+}
+@media (max-height: 450px) {
+  .touch #cafe {
+    left: calc(50% + var(--shopWidth, 156px) * 0.5 + 8px);
+    bottom: var(--bottom);
+    top: auto;
+  }
+}
+@media (max-width: 375px) {
+  #panel .shopTabs button {
+    font-size: 11px;
+  }
+  #panel .storyCover strong {
+    font-size: 13px;
+  }
+  #panel .storyCover .portrait {
+    width: 58px;
+    height: 58px;
+  }
+  #panel .cafePair button {
+    font-size: 12px;
+  }
+}
+
+.crop small,
+.ingredientBox small,
+.storyCover small:first-child {
+  unicode-bidi: isolate;
+}
+.crop small,
+.ingredientBox small {
+  direction: ltr;
+}
+.ledger {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ledger div,
+.shiftStatus {
+  border: 2px solid white;
+  border-radius: 18px;
+  background: #ffedf1;
+  padding: 9px;
+  color: #78385e;
+}
+.ledger b {
+  display: block;
+  font-size: 19px;
+  color: #be3e65;
+}
+#panel .shiftStatus {
+  background: #e5f8f2;
+  color: #357460;
+  white-space: pre-line;
+  line-height: 1.85;
+  font-size: 14px;
+}

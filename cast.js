@@ -52,6 +52,15 @@ export const cast = [
   ['بلّورة', 'owl', 0xaedcf7, 0x4e60bd, 'crown'],
   ['كراميل', 'panda', 0xffb482, 0xea5295, 'phones'],
   ['مرجان', 'axolotl', 0x85dcdd, 0x426aba, 'pilot'],
+  ['فريز', 'bear', 0xe7a16b, 0xd8456e, 'strawberry'],
+  ['رشّة', 'bird', 0xffcc56, 0x5dbdb5, 'honey'],
+  ['سمسم', 'mouse', 0xdeb8e7, 0xb25da6, 'chef'],
+  ['جوري', 'deer', 0xffbd98, 0x56a96c, 'daisy'],
+  ['غيمة', 'axolotl', 0xadbef7, 0x6486d8, 'snow'],
+  ['رنّة', 'fox', 0xc58361, 0xcd5470, 'bell'],
+  ['حبق', 'mouse', 0xb7c99d, 0x489a74, 'leaf'],
+  ['زعفران', 'panda', 0xeeb26b, 0xdb7b43, 'chef'],
+  ['قمر', 'owl', 0xd4b3fc, 0x704d9d, 'specs'],
 ]
 function bone(parent, name, x = 0, y = 0, z = 0) {
   let b = group(parent, x, y, z, new T.Bone())
@@ -197,6 +206,46 @@ export function actor(parent, id, scale = 1, url) {
       const bloom = flower(trim, 0, 0.086, 0.018, 0.256, main ? accent : white)
       ball(bloom, lemon, 0, 0, -0.066, 0.104, 0.104, 0.064)
     }
+  }
+  if (hat === 'strawberry') {
+    ball(trim, berry, 0, 0.06, 0, 0.469, 0.208, 0.429, 28)
+    for (let j = 0; j < 5; j++) {
+      const a = (j * TAU) / 5
+      ball(trim, mint, 0.134 * sin(a), 0.253, 0.134 * cos(a), 0.088, 0.046, 0.182).rotation.y = a
+      ball(trim, lemon, 0.315 * sin(a), 0.149, 0.276 * cos(a), 0.041, 0.061, 0.041)
+    }
+    flower(trim, -0.245, 0.087, 0.359, 0.126, cream)
+  }
+  if (hat === 'honey') {
+    for (let j of [-1, 1]) {
+      tube(
+        trim,
+        wood,
+        [
+          [0.061 * j, 0, 0],
+          [j * 0.131, 0.21, 0],
+          [j * 0.26, 0.29, 0],
+        ],
+        0.028,
+      )
+      ball(trim, lemon, j * 0.26, 0.29, 0, 0.093)
+      ball(chest, white, 0.283 * j, 0.042, -0.379, 0.191, 0.352, 0.096).rotation.z = -j * 0.72
+    }
+  }
+  if (hat === 'daisy')
+    for (let i = -2; i <= 2; i++)
+      flower(trim, i * 0.143, -0.044 - 0.017 * i * i, 0.32, 0.119, i % 2 ? cream : berry)
+  if (hat === 'snow') {
+    ball(trim, sky, 0, -0.012, 0, 0.51, 0.318, 0.491)
+    ring(trim, cream, 0, -0.073, 0, 0.509, 0.076, true)
+    ball(trim, white, 0, 0.347, 0, 0.146)
+    shape(trim, white, 'spark', 0, 0.07, 0.479, 0.135)
+  }
+  if (hat === 'bell') {
+    ring(chest, berry, 0, 0.104, 0, 0.402, 0.058, true)
+    ball(chest, lemon, 0, -0.039, 0.418, 0.124)
+    ring(chest, wood, 0, -0.087, 0.418, 0.118, 0.016, true)
+    for (let j of [-1, 1]) shape(head, lemon, 'star', j * 0.573, 0.146, 0.29, 0.102)
   }
   if (hat === 'chef') {
     cyl(trim, white, 0, 0.052, 0, 0.33, 0.237)

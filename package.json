@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.js",
     "start": "node build.js --serve",
-    "test": "node --test economy.test.js"
+    "test": "node --test economy.test.js hospitality.test.js"
   },
   "keywords": [],
   "author": "",

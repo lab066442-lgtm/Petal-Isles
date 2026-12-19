@@ -1,3 +1,4 @@
+import { tickInn } from './hospitality.js'
 export const shops = [
   { name: 'عربة التفاح', good: 'عصير', color: 0xef5c71, cost: 40, delay: 5, price: 6 },
   { name: 'مخبز السنابل', good: 'كرواسون', color: 0xf4a03a, cost: 140, delay: 7, price: 16 },
@@ -101,12 +102,20 @@ export function produce(s, i, n) {
 export function accrue(s, now = Date.now()) {
   const elapsed = Math.max(0, Math.min(14400, (now - s.stamp) / 1000))
   s.stamp = now
-  for (let i = 0; i < shops.length; i++) {
-    if (!s.levels[i]) continue
-    const f = s.partial[i] + elapsed / period(s, i)
-    s.partial[i] = f % 1
-    produce(s, i, Math.floor(f))
+  let remaining = elapsed
+  function restock(seconds) {
+    const used = Math.min(seconds, remaining)
+    remaining -= used
+    if (used <= 0) return
+    for (let i = 0; i < shops.length; i++) {
+      if (!s.levels[i]) continue
+      const f = s.partial[i] + used / period(s, i)
+      s.partial[i] = f % 1
+      produce(s, i, Math.floor(f))
+    }
   }
+  if (s.inn) tickInn(s, now, order(s).need, restock)
+  restock(remaining)
 }
 export function buy(s, i) {
   const n = cost(s, i)

@@ -55,6 +55,7 @@ export function setupMarket({
   toast,
   audioFX,
   npc,
+  cafe,
 }) {
   const s = state.market,
     pads = game.map.plots,
@@ -98,6 +99,7 @@ export function setupMarket({
   const track = () => s.tracking && canTrack()
   function setTrack(next) {
     s.tracking = next
+    if (next) s.inn.track = -1
 
     state.route = null
     refresh()
@@ -147,8 +149,8 @@ export function setupMarket({
         '<small>قيمة المخزون</small><b>' + fmt(shops.reduce((a, _, i) => a + value(s, i), 0)) + '</b>'
     })
     const tabs = add('div', '', 'shopTabs')
-    ;['المحلات', 'الطلبات', 'الإدارة'].forEach((name, i) =>
-      button(name, () => [list, orders, manage][i](), tab === i ? 'selected' : '', tabs),
+    ;['المحلات', 'الطلبات', 'الإدارة', 'المقهى'].forEach((name, i) =>
+      button(name, () => [list, orders, manage, cafe][i](), tab === i ? 'selected' : '', tabs),
     )
   }
   function action(label, cb, enabled = () => true, cls = 'primary', parent = panel) {

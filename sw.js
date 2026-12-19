@@ -1,4 +1,4 @@
-const version = 'petal-isles-03'
+const version = 'petal-isles-04'
 self.addEventListener('install', (e) =>
   e.waitUntil(
     caches

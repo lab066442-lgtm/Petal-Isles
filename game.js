@@ -1,5 +1,7 @@
 import './style.css'
 import './icons.js'
+import { newInn, guests, recipes, dishCount } from './hospitality.js'
+import { setupCafe } from './cafe.js'
 import { setupMarket } from './market.js'
 import { createMarket } from './economy.js'
 import { controls, el, audio, fullscreen } from './controls.js'
@@ -30,6 +32,8 @@ try {
   Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}'))
 } catch {}
 if (state.step === 9) state.step = 8
+const h = (state.market.inn = Object.assign(newInn(), state.market.inn))
+if (!state.open.includes(12)) state.open.push(12)
 if (!state.open.includes(6)) state.open.push(6)
 if (state.step === 3 && state.invited.length >= 3) state.step = 4
 const overlay = el('overlay'),
@@ -138,7 +142,31 @@ const market = setupMarket({
   toast,
   audioFX,
   npc,
+  cafe: () => cafe.home(),
 })
+const cafe = setupCafe({
+  state,
+  game,
+  panel,
+  modal,
+  button,
+  add,
+  save,
+  close,
+  travel,
+  refresh,
+  talk,
+  portrait,
+  toast,
+  audioFX,
+  npc,
+  market,
+})
+el('cafe').onclick = cafe.home
+new ResizeObserver(() => hud.style.setProperty('--shopWidth', el('shop').offsetWidth + 'px')).observe(
+  el('shop'),
+)
+const cafeTrack = () => h.track >= 0 && state.step !== 9 && state.route == null
 game.sound = audioFX.play
 game.checkpoint = (pad) => {
   if (pad.index >= 0) {
@@ -162,7 +190,7 @@ function travelMenu() {
   modal('خريطة جزر البتلات')
   const chart = add('div', '', 'atlas')
   const lines = [
-    [6, 7, 8, 9, 11, 10, 6],
+    [6, 12, 7, 8, 9, 11, 10, 6],
     [7, 1, 2, 5, 4, 3, 10],
     [8, 1, 0, 3, 11],
     [6, 0, 5, 9],
@@ -200,6 +228,7 @@ function travelMenu() {
     '#b8e8ff',
     '#ffc9f5',
     '#84e6d7',
+    '#ffaec1',
   ]
   const goto = (i) => {
     if (state.open.includes(i)) return travel(i)
@@ -385,6 +414,7 @@ function destination() {
     const [, x, z] = zones[state.route]
     return { x, z, y: 0 }
   }
+  if (cafeTrack()) return npc(guests[h.track].id)
   if (market.track()) return market.objective()
   const next = game.checkpointPad?.index ?? -1
   switch (state.step) {
@@ -413,6 +443,14 @@ function destination() {
   }
 }
 function hudGoal() {
+  if (cafeTrack()) {
+    const i = h.track
+    el('chapter').textContent = 'دفتر الغروب'
+    el('goal').textContent =
+      (dishCount(h, i) ? 'قدّم ' : 'حضّر ') + recipes[i].name + ' · ' + cast[guests[i].id][0]
+    el('meter').firstChild.style.width = (h.chapter / 6) * 100 + '%'
+    return
+  }
   const route = state.route != null && state.step !== 9
   el('chapter').textContent = route
     ? 'استكشاف'
@@ -441,6 +479,7 @@ function refresh() {
   hudGoal()
 }
 function advance(step) {
+  h.track = -1
   state.market.tracking = false
   state.route = null
   state.step = step
@@ -459,8 +498,10 @@ function sideDone(id) {
   toast('أنهيت مهمة جانبية وربحت ٤ قلوب')
 }
 el('quest').onclick = () => {
+  if (cafeTrack()) return cafe.guest(h.track)
   if (market.track() && state.route == null) return market.orders()
   modal('دفتر الرحلة')
+  button('دفتر الغروب · ' + h.chapter + ' / 6', cafe.home)
   button('قصة المنارة · ' + state.market.mission + ' / 6', market.orders, 'primary')
   add('p', titles[chapter()] + '<br>' + goals())
   add(
@@ -506,6 +547,8 @@ const greetings = [
 ]
 function use() {
   if (!overlay.hidden || !nearby || baking > 0) return
+  if (nearby.facility != null) return cafe.facility(nearby.facility)
+  if (nearby.id >= 23) return cafe.guest(nearby.id - 23)
   if (nearby.lot != null) return market.detail(nearby.lot)
   if (nearby.id >= 17) return market.visit(nearby.id)
   const id = nearby.id,
@@ -701,15 +744,19 @@ function update(dt) {
     target = destination()
     hudGoal()
   }
-  const pad = nearest(map.plots)
+  const pad = nearest(map.plots.concat(map.facilities))
   const a = target?.id && dist(target) < 2.69 ? target : dist(pad) < 2.03 ? pad : nearest(actors)
   nearby = dist(a) < 2.69 ? a : null
   el('use').hidden = !nearby || baking > 0
   if (nearby)
     el('use').lastElementChild.textContent =
-      nearby.lot != null
-        ? (state.market.levels[nearby.lot] ? 'إدارة ' : 'بناء ') + nearby.name
-        : 'تحدّث مع ' + nearby.name
+      nearby.facility != null
+        ? nearby.facility === 'kitchen'
+          ? 'افتح المطبخ'
+          : 'اجمع ' + nearby.name
+        : nearby.lot != null
+          ? (state.market.levels[nearby.lot] ? 'إدارة ' : 'بناء ') + nearby.name
+          : 'تحدّث مع ' + nearby.name
   el('retry').hidden = !game.checkpointPad
 }
 function loop(now) {
@@ -723,7 +770,8 @@ function loop(now) {
     game.adaptive(ms)
   }
   clock += dt
-  game.draw(dt, clock, target, festive)
+  if (overlay.hidden || (frame % 6 === 0 && !panel.querySelector('.cookTrack')))
+    game.draw(dt, clock, target, festive)
   requestAnimationFrame(loop)
 }
 travel(state.step === 8 ? 2 : state.place)

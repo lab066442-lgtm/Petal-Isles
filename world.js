@@ -107,6 +107,7 @@ export function world(scene, models = {}) {
     c.lerp(new T.Color(0xd3f7ff), smooth((-z - 61) / 22))
     c.lerp(new T.Color(0xfab7d7), smooth((24 - hypot(x - 52, z - 41)) / 10))
     c.lerp(new T.Color(0xffe2aa), smooth((x - 60) / 19))
+    c.lerp(new T.Color(0xffc8b4), smooth((18 - hypot(x + 33, z - 61)) / 7))
     if (y < -0.18) c.set(0xfce198)
     pos.setY(j, y)
     colors.push(c.r, c.g, c.b)

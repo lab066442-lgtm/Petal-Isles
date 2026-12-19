@@ -124,8 +124,14 @@ export function engine(input, state, models) {
     travel(x, z, y, next ? Math.atan2(x - next.x, z - next.z) : 0, true)
   }
   function collide() {
-    for (let { x, z, c, s, w, d, h, y, disabled } of solids) {
-      if (disabled || pos.y > h + y || pos.y + 1.73 < y) continue
+    for (let { x, z, c, s, w, d, h, y, disabled, decor } of solids) {
+      if (
+        (decor != null && !state.market.inn.decor[decor]) ||
+        disabled ||
+        pos.y > h + y ||
+        pos.y + 1.73 < y
+      )
+        continue
       let dx = pos.x - x,
         dz = pos.z - z,
         u = dx * c - dz * s,
@@ -356,14 +362,16 @@ export function engine(input, state, models) {
       a.y = damp(a.y, max(floor(a.x, a.z), pos.y), 10, dt)
       pet.animate(dt, t, min(1, max(0, d - 1.4)))
     }
+    const gardenFest = state.market.inn.party && hypot(pos.x + 33, pos.z - 61) < 22
     for (let a of actors) {
       let d = pos.distanceTo(a.root.position)
       a.root.visible = a.shade.visible = d < 27
       if (!a.root.visible) continue
+      const dancing = festive || (gardenFest && a.id >= 23)
       a.root.position.y =
-        a.y + (a.id === 7 ? 0.67 + 0.16 * sin(t * 3) : 0) + (festive ? 0.33 * abs(sin(t * 4 + a.id)) : 0)
-      a.root.rotation.y = festive ? t * 2 + a.id : d < 9 ? Math.atan2(pos.x - a.x, pos.z - a.z) : 0
-      a.animate(dt, t + a.id, festive ? 0.6 : 0, 0, a.id === 7, d < 3.6 || festive)
+        a.y + (a.id === 7 ? 0.67 + 0.16 * sin(t * 3) : 0) + (dancing ? 0.33 * abs(sin(t * 4 + a.id)) : 0)
+      a.root.rotation.y = dancing ? t * 2 + a.id : d < 9 ? Math.atan2(pos.x - a.x, pos.z - a.z) : 0
+      a.animate(dt, t + a.id, dancing ? 0.6 : 0, 0, a.id === 7, d < 3.6 || dancing)
     }
     for (let it of items) {
       const show = it.active && hypot(pos.x - it.x, pos.z - it.z) < 29
@@ -410,6 +418,10 @@ export function engine(input, state, models) {
         o.m.removeFromParent()
         puffs.splice(i, 1)
       }
+    }
+    if (gardenFest && !festive && (fireTimer -= dt) < 0) {
+      fireTimer = 1.2
+      spray(-33 + (rand() - 0.5) * 20, 8 + rand() * 5, 53 + rand() * 4, 24, true)
     }
     if (festive && (fireTimer -= dt) < 0) {
       fireTimer = 0.64

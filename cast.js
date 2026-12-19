@@ -46,6 +46,12 @@ export const cast = [
   ['نُقطة', 'panda', 0xd87f51, 0x55bea5, 'specs'],
   ['فلفل', 'owl', 0x8fd59e, 0x387ab1, 'pilot'],
   ['موزة', 'axolotl', 0xffde7e, 0xf67563, 'phones'],
+  ['تمرة', 'fox', 0xda935c, 0x38ac97, 'specs'],
+  ['سنبلة', 'deer', 0xf8c483, 0xd45737, 'leaf'],
+  ['ريحان', 'mouse', 0x92e5be, 0x865fd1, 'petal'],
+  ['بلّورة', 'owl', 0xaedcf7, 0x4e60bd, 'crown'],
+  ['كراميل', 'panda', 0xffb482, 0xea5295, 'phones'],
+  ['مرجان', 'axolotl', 0x85dcdd, 0x426aba, 'pilot'],
 ]
 function bone(parent, name, x = 0, y = 0, z = 0) {
   let b = group(parent, x, y, z, new T.Bone())
@@ -223,6 +229,20 @@ export function actor(parent, id, scale = 1, url) {
         ring(head, wood, i * 0.197, 0.375, 0.463, 0.169, 0.036)
       }
   }
+  const diadem = group(head, 0, 0.53, 0)
+  diadem.visible = false
+  if (main) {
+    cyl(diadem, lemon, 0, 0.085, 0, 0.355, 0.185, 0.308)
+    ring(diadem, cream, 0, 0.045, 0, 0.324, 0.024, true)
+    for (let i = 0; i < 8; i++) {
+      const a = (i * PI) / 4
+      const point = group(diadem, 0.306 * sin(a), 0.188, 0.306 * cos(a))
+      point.rotation.y = a
+      shape(point, lemon, 'star', 0, 0.056, 0, 0.124)
+      ball(point, i % 2 ? white : sky, 0, 0.146, 0, 0.049)
+      if (i % 2 === 0) shape(point, berry, 'heart', 0, -0.047, 0.05, 0.063)
+    }
+  }
   if (hat === 'crown') {
     cyl(trim, lemon, 0, 0.067, 0, 0.302, 0.187, 0.245)
     for (let j = 0; j < 6; j++)
@@ -312,5 +332,5 @@ export function actor(parent, id, scale = 1, url) {
       ear.rotation.z = i * (0.068 * breath + 0.17 * swing * sin(2 * pace) + 0.39 * air)
     }
   }
-  return { root, animate, accent, name, tray }
+  return { root, animate, accent, name, tray, diadem, trim }
 }

@@ -124,8 +124,8 @@ export function engine(input, state, models) {
     travel(x, z, y, next ? Math.atan2(x - next.x, z - next.z) : 0, true)
   }
   function collide() {
-    for (let { x, z, c, s, w, d, h, y } of solids) {
-      if (pos.y > h + y || pos.y + 1.73 < y) continue
+    for (let { x, z, c, s, w, d, h, y, disabled } of solids) {
+      if (disabled || pos.y > h + y || pos.y + 1.73 < y) continue
       let dx = pos.x - x,
         dz = pos.z - z,
         u = dx * c - dz * s,
@@ -145,9 +145,9 @@ export function engine(input, state, models) {
       }
     }
     let r = hypot(pos.x, (pos.z + 20) * 1.13)
-    if (r > 65) {
-      pos.x *= 65 / r
-      pos.z = ((pos.z + 20) * 65) / r - 20
+    if (r > 110) {
+      pos.x *= 110 / r
+      pos.z = ((pos.z + 20) * 110) / r - 20
     }
   }
   const puffs = []
@@ -321,10 +321,13 @@ export function engine(input, state, models) {
     marker.lastElementChild.textContent = Math.ceil(Math.hypot(d, target.y - pos.y)) + ' م'
   }
   function draw(dt, t, target, festive) {
+    map.animate(t, pos, state.market)
     cameraStep(dt)
     waving -= dt
     working -= dt
     player.tray.visible = state.step === 3 || state.step === 9 || (working > 0 && state.step === 2)
+    player.diadem.visible = state.market.mission >= 6 && state.crown !== false
+    player.trim.visible = !player.diadem.visible
     player.accent.color.set(costumes[state.style])
     player.animate(
       dt,

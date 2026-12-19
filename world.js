@@ -36,6 +36,7 @@ import {
   batch,
 } from './art.js'
 import { actor } from './cast.js'
+import { districts, newZones } from './districts.js'
 export const zones = [
   ['قرية التفاح', 0, 11],
   ['غابة الفطر', -42, 7],
@@ -43,6 +44,7 @@ export const zones = [
   ['بحيرة السكّر', 42, 12],
   ['مدينة الأضواء', 35, -32],
   ['برج الأمنيات', 0, -48],
+  ...newZones,
 ]
 const smooth = (t) => {
   t = clamp(t, 0, 1)
@@ -55,10 +57,12 @@ export const terrain = (x, z) => {
     4 * smooth((23 - a) / 12) -
     0.61 * smooth((11 - b) * 2) * smooth((b - 5) * 2) -
     0.6 * smooth((2.2 - b) * 2) -
-    3 * smooth((Math.hypot(x, (z + 20) * 1.13) - 66) / 5)
+    1.22 * smooth((x - 90) / 4) * smooth((14 - Math.abs(z + 10)) / 5) -
+    3 * smooth((Math.hypot(x, (z + 20) * 1.13) - 111) / 5)
   )
 }
 export function floor(x, z) {
+  if (x > 87 && x < 107 && abs(z + 10) < 1.73) return 0.24
   let radius = hypot(x - 42, z)
   if (radius > 2.55 && radius < 4.17) return 0.41 + Math.sqrt(max(0, 0.659 ** 2 - (radius - 3.354) ** 2))
   if (hypot(x - 42, z + 36) < 2.4) return 0.74
@@ -86,7 +90,7 @@ export function world(scene, models = {}) {
     walls.push(obstacle)
     if (collide) solids.push({ x, z, w: w / 2, d: d / 2, y, h, c: cos(angle), s: sin(angle) })
   }
-  const grid = new T.PlaneGeometry(156, 156, 176, 176).rotateX(-PI / 2).translate(0, 0, -20)
+  const grid = new T.PlaneGeometry(236, 236, 236, 236).rotateX(-PI / 2).translate(0, 0, -20)
   let pos = grid.attributes.position,
     colors = []
   for (let j = 0; j < pos.count; j++) {
@@ -97,6 +101,12 @@ export function world(scene, models = {}) {
     c.lerp(new T.Color(0xcbe977), 0.23 + 0.21 * sin(x * 0.73 + z * 0.6) + rand() * 0.17)
     c.lerp(new T.Color(0x69cec2), smooth((-x - 23) / 17) * 0.66)
     c.lerp(new T.Color(0xffc1c9), smooth((19 - hypot(x - 35, z + 40)) / 7))
+    c.lerp(new T.Color(0xffe1c1), smooth((22 - hypot(x, z - 46)) / 9))
+    c.lerp(new T.Color(0xffdd82), smooth((24 - hypot(x + 53, z - 41)) / 11))
+    c.lerp(new T.Color(0xc5aaef), smooth((26 - hypot(x + 79, z + 11)) / 13))
+    c.lerp(new T.Color(0xd3f7ff), smooth((-z - 61) / 22))
+    c.lerp(new T.Color(0xfab7d7), smooth((24 - hypot(x - 52, z - 41)) / 10))
+    c.lerp(new T.Color(0xffe2aa), smooth((x - 60) / 19))
     if (y < -0.18) c.set(0xfce198)
     pos.setY(j, y)
     colors.push(c.r, c.g, c.b)
@@ -535,9 +545,9 @@ export function world(scene, models = {}) {
     ball(
       land,
       pick([0x84d5c1, 0xa7dfab, 0x9ed3e0, 0xbbaae8]),
-      sin(a) * 84,
+      sin(a) * 138,
       -5,
-      cos(a) * 80 - 20,
+      cos(a) * 126 - 20,
       10 + rand() * 12,
       12 + rand() * 19,
       16,
@@ -731,7 +741,7 @@ export function world(scene, models = {}) {
     item(items.length % 3 === 0 ? 'apple' : 'heart', x, z)
   for (let i = 0; i < 27; i++) {
     let a = (i * TAU) / 27,
-      g = group(scene, sin(a) * 67, 13 + rand() * 21, cos(a) * 67 - 20)
+      g = group(scene, sin(a) * 81, 13 + rand() * 21, cos(a) * 81 - 20)
     g.scale.setScalar(1.2 + rand() * 1.6)
     for (let j = -2; j <= 2; j++)
       ball(g, white, j * 1.751, j === 0 ? 0.786 : 0, 0, 2.26, 2.6 - 0.69 * abs(j), 1.734, 14)
@@ -759,6 +769,22 @@ export function world(scene, models = {}) {
     for (let i of [-1, 1]) cyl(g, wood, i * 0.641, -2.646, 0, 0.045, 1.548)
     clouds.push({ g, x })
   }
+  const expansion = districts(scene, land, {
+    wall,
+    path,
+    house,
+    lamp,
+    tree,
+    fence,
+    garden,
+    sign,
+    bunting,
+    picnic,
+    spawn,
+    item,
+    solids,
+    walls,
+  })
   batches.push(...batch(land, scene))
-  return { items, actors, solids, walls, stages, batches, clouds, movers, peak }
+  return { items, actors, solids, walls, stages, batches, clouds, movers, peak, ...expansion }
 }

@@ -1,5 +1,7 @@
 import './style.css'
 import './icons.js'
+import { setupMarket } from './market.js'
+import { createMarket } from './economy.js'
 import { controls, el, audio, fullscreen } from './controls.js'
 import { engine } from './engine.js'
 import { zones } from './world.js'
@@ -9,6 +11,8 @@ import { PI, TAU, hypot, cos, sin, min, max } from './art.js'
 const key = 'petal-isles-save-v1'
 const state = {
   step: 0,
+  market: createMarket(),
+  route: null,
   hearts: 0,
   apples: 0,
   found: [],
@@ -26,6 +30,8 @@ try {
   Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}'))
 } catch {}
 if (state.step === 9) state.step = 8
+if (!state.open.includes(6)) state.open.push(6)
+if (state.step === 3 && state.invited.length >= 3) state.step = 4
 const overlay = el('overlay'),
   panel = el('panel'),
   hud = el('hud'),
@@ -113,6 +119,26 @@ try {
 const { map, pos } = game,
   { items, actors, stages } = map,
   npc = (id) => actors.find((a) => a.id === id)
+new ResizeObserver(() =>
+  hud.style.setProperty('--underQuest', el('quest').offsetTop + el('quest').offsetHeight + 11 + 'px'),
+).observe(el('quest'))
+const market = setupMarket({
+  state,
+  game,
+  panel,
+  modal,
+  button,
+  add,
+  save,
+  close,
+  travel,
+  refresh,
+  talk,
+  portrait,
+  toast,
+  audioFX,
+  npc,
+})
 game.sound = audioFX.play
 game.checkpoint = (pad) => {
   if (pad.index >= 0) {
@@ -121,6 +147,9 @@ game.checkpoint = (pad) => {
   }
 }
 function travel(i) {
+  if (state.step === 9) return toast('أكمل التوصيل قبل الانتقال')
+  if (festive) disperse()
+  state.route = null
   close()
   region = state.place = i
   game.travel(zones[i][1], zones[i][2])
@@ -131,24 +160,90 @@ function travelMenu() {
   if (baking > 0) return toast('لحظة، الفطيرة في الفرن')
   if (state.step === 9) return toast('السفر السريع متوقف أثناء التوصيل')
   modal('خريطة جزر البتلات')
+  const chart = add('div', '', 'atlas')
+  const lines = [
+    [6, 7, 8, 9, 11, 10, 6],
+    [7, 1, 2, 5, 4, 3, 10],
+    [8, 1, 0, 3, 11],
+    [6, 0, 5, 9],
+    [2, 9, 4],
+  ]
+  const drawRoute = (indices) =>
+    indices
+      .map((i) => {
+        const [, x, z] = zones[i]
+        return 50 + x * 0.415 + ',' + (50 + (z + 20) * 0.48)
+      })
+      .join(' ')
+  chart.innerHTML =
+    '<svg class="atlasRoads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+    lines
+      .map(
+        (a) =>
+          '<polyline points="' +
+          drawRoute(a) +
+          '" fill="none" stroke="#fffcde" stroke-width="1.4" stroke-linejoin="round" />',
+      )
+      .join('') +
+    '</svg>'
+  const pin = (x, z) => 'left:' + (50 + x * 0.415) + '%;top:' + (50 + (z + 20) * 0.48) + '%'
+  const colors = [
+    '#ffc9da',
+    '#c5f1cd',
+    '#b7e7ff',
+    '#bcf7f1',
+    '#ffdc96',
+    '#ddc7ff',
+    '#ffb59d',
+    '#ffed92',
+    '#d7b7ff',
+    '#b8e8ff',
+    '#ffc9f5',
+    '#84e6d7',
+  ]
+  const goto = (i) => {
+    if (state.open.includes(i)) return travel(i)
+    state.route = i
+    save()
+    refresh()
+    close()
+    toast('اتبع المؤشر لفتح ' + zones[i][0])
+  }
+  zones.forEach(([name, x, z], i) => {
+    const b = button(String(i + 1), () => goto(i), 'atlasPin', chart)
+    b.style.cssText = pin(x, z) + ';background:' + colors[i]
+    b.title = name
+    b.setAttribute('aria-label', name)
+  })
+  add('i', '', 'here', chart).style.cssText = pin(pos.x, pos.z)
+  if (state.route != null)
+    button('إيقاف تتبّع المنطقة', () => {
+      state.route = null
+      close()
+      refresh()
+      save()
+    })
   const row = add('div', '', 'split travel')
   zones.forEach(([name, x, z], i) => {
     const unlocked = state.open.includes(i)
     const b = button(
-      name +
+      i +
+        1 +
+        ' · ' +
+        name +
         '<small>' +
         (unlocked
           ? region === i
             ? 'العودة إلى مدخل المنطقة'
             : 'انتقال سريع'
-          : 'اكتشفها سيرًا · ' + Math.round(hypot(pos.x - x, pos.z - z)) + ' م') +
+          : 'تتبّع سيرًا · ' + Math.round(hypot(pos.x - x, pos.z - z)) + ' م') +
         '</small>',
-      () => travel(i),
+      () => goto(i),
       '',
       row,
     )
-    b.style.setProperty('--tone', ['#ffc9da', '#c5f1cd', '#b7e7ff', '#bcf7f1', '#ffdc96', '#ddc7ff'][i])
-    b.disabled = !unlocked
+    b.style.setProperty('--tone', colors[i])
+    b.classList.toggle('unseen', !unlocked)
   })
   add('small', 'تُفتح وجهات السفر السريع عند زيارتها لأول مرة.')
 }
@@ -171,6 +266,12 @@ function wardrobe() {
       sw,
     ),
   )
+  if (state.market.mission >= 6)
+    button(state.crown === false ? 'ارتداء تاج المرفأ' : 'خلع تاج المرفأ', () => {
+      state.crown = state.crown === false
+      save()
+      wardrobe()
+    })
   add('p', 'رفيق الرحلة')
   let row = add('div', '', 'split')
   for (let [id, cost] of [
@@ -280,6 +381,11 @@ const goals = () =>
     'اكتشف الجزر وأكمل المهام الجانبية',
   ][state.step]
 function destination() {
+  if (state.route != null && state.step !== 9) {
+    const [, x, z] = zones[state.route]
+    return { x, z, y: 0 }
+  }
+  if (market.track()) return market.objective()
   const next = game.checkpointPad?.index ?? -1
   switch (state.step) {
     case 0:
@@ -306,6 +412,21 @@ function destination() {
       return null
   }
 }
+function hudGoal() {
+  const route = state.route != null && state.step !== 9
+  el('chapter').textContent = route
+    ? 'استكشاف'
+    : market.track()
+      ? market.orderNow().title
+      : titles[chapter()]
+  el('goal').textContent = route
+    ? 'اكتشف ' + zones[state.route][0]
+    : market.track()
+      ? market.text()
+      : goals()
+  el('meter').firstChild.style.width =
+    (route ? 0 : market.track() ? market.progress() : progress()) * 100 + '%'
+}
 function refresh() {
   for (let it of items)
     it.active =
@@ -317,11 +438,11 @@ function refresh() {
   el('region').textContent = zones[region][0]
   el('hearts').textContent = state.hearts
   el('apples').textContent = state.apples
-  el('chapter').textContent = titles[chapter()]
-  el('goal').textContent = goals()
-  el('meter').firstChild.style.width = progress() * 100 + '%'
+  hudGoal()
 }
 function advance(step) {
+  state.market.tracking = false
+  state.route = null
   state.step = step
   audioFX.play('win')
   game.spray(pos.x, pos.y + 1, pos.z, 18)
@@ -338,7 +459,9 @@ function sideDone(id) {
   toast('أنهيت مهمة جانبية وربحت ٤ قلوب')
 }
 el('quest').onclick = () => {
+  if (market.track() && state.route == null) return market.orders()
   modal('دفتر الرحلة')
+  button('قصة المنارة · ' + state.market.mission + ' / 6', market.orders, 'primary')
   add('p', titles[chapter()] + '<br>' + goals())
   add(
     'small',
@@ -383,6 +506,8 @@ const greetings = [
 ]
 function use() {
   if (!overlay.hidden || !nearby || baking > 0) return
+  if (nearby.lot != null) return market.detail(nearby.lot)
+  if (nearby.id >= 17) return market.visit(nearby.id)
   const id = nearby.id,
     s = state.step
   if (id === 1 && s === 0)
@@ -500,7 +625,7 @@ function celebrate() {
     a.shade.position.set(a.x, 0.08, a.z)
   })
   audioFX.play('win')
-  toast('اكتمل المهرجان! شكرًا يا لوزة')
+  toast('اكتمل المهرجان! افتح التايكون لبدء قصة المنارة')
 }
 function disperse() {
   festive = false
@@ -516,7 +641,11 @@ function collect(it) {
   game.spray(it.x, it.y + 1, it.z)
   game.react(true)
   audioFX.play('take')
-  if (it.type === 'heart') state.hearts++
+  if (it.type === 'heart') {
+    state.hearts++
+    state.market.coins += 5
+    state.market.earned += 5
+  }
   if (it.type === 'apple') state.apples++
   if (it.type === 'gold' && count('gold') === 5) return advance(2)
   if (it.type === 'page' && count('page') === 3) return advance(5)
@@ -557,6 +686,10 @@ function update(dt) {
   }
   if (best < 13 && !state.open.includes(index)) {
     state.open.push(index)
+    if (state.route === index) {
+      state.route = null
+      refresh()
+    }
     save()
     toast('فُتح السفر إلى ' + zones[index][0])
   }
@@ -566,13 +699,17 @@ function update(dt) {
   }
   if (frame % 6 === 0 || state.step === 10) {
     target = destination()
-    el('goal').textContent = goals()
-    el('meter').firstChild.style.width = progress() * 100 + '%'
+    hudGoal()
   }
-  const a = target?.id && dist(target) < 2.69 ? target : nearest(actors)
+  const pad = nearest(map.plots)
+  const a = target?.id && dist(target) < 2.69 ? target : dist(pad) < 2.03 ? pad : nearest(actors)
   nearby = dist(a) < 2.69 ? a : null
   el('use').hidden = !nearby || baking > 0
-  if (nearby) el('use').lastElementChild.textContent = 'تحدّث مع ' + nearby.name
+  if (nearby)
+    el('use').lastElementChild.textContent =
+      nearby.lot != null
+        ? (state.market.levels[nearby.lot] ? 'إدارة ' : 'بناء ') + nearby.name
+        : 'تحدّث مع ' + nearby.name
   el('retry').hidden = !game.checkpointPad
 }
 function loop(now) {

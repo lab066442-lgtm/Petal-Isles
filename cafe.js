@@ -1,3 +1,4 @@
+import { mail } from './club.js'
 import {
   guests,
   orchard,
@@ -64,6 +65,7 @@ export function setupCafe({
   audioFX,
   npc,
   market,
+  friendCard,
 }) {
   const s = state.market,
     h = s.inn,
@@ -86,6 +88,7 @@ export function setupCafe({
   function go(i) {
     if (state.step === 9) return toast('أنهِ التوصيل أولًا')
     h.track = i
+    h.seek = 0
     s.tracking = false
     state.route = null
     travel(12)
@@ -183,6 +186,7 @@ export function setupCafe({
         close()
         change()
       })
+    if (h.request) button('طلب ' + cast[h.request][0], () => friendCard(h.request))
     button('إدارة سوق البتلات', market.list, 'softLink')
   }
   function kitchen() {
@@ -347,6 +351,8 @@ export function setupCafe({
           ['طبق عادي', 'طبق مميّز', 'طبق ذهبي'][q] + ' · القيمة ' + fmt(dishPrice(h, i, q)) + ' عملة'
         track.remove()
         b.remove()
+        if (mail[h.request]?.[1] === i)
+          button('طلب ' + cast[h.request][0], () => friendCard(h.request), 'primary')
         if (i <= h.chapter) button('تقديم إلى ' + cast[guests[i].id][0], () => guest(i), 'primary')
         button('العودة إلى الوصفة', () => recipe(i))
       },

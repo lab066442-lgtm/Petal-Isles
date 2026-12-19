@@ -1387,3 +1387,111 @@ kbd {
   line-height: 1.85;
   font-size: 14px;
 }
+
+#panel .kittyCard,
+#panel .friendOrders {
+  background: linear-gradient(112deg, #ffdbda, #ffe9ea 40%, #ffd8e9);
+  border: 2px solid white;
+  color: #a02752;
+  display: flex;
+  gap: 12px;
+  justify-content: space-around;
+  align-items: center;
+  padding: 6px 10px;
+}
+#panel .kittyCard .portrait {
+  width: 68px;
+  height: 68px;
+  margin: 0;
+  background: #fff3f1;
+  border: 2px solid white;
+}
+.kittyCard span {
+  font-size: 29px;
+}
+.kittyCard b {
+  font-size: 17px;
+}
+.clubTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #914564;
+  font-size: 13px;
+  margin: 14px 0 9px;
+}
+.clubGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+#panel .clubTile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  min-width: 0;
+  border: 2px solid white;
+  background: linear-gradient(var(--paper), #ffffff);
+  padding: 5px 0 7px;
+  color: #64354e;
+  font-size: 13px;
+}
+#panel .clubTile .portrait {
+  margin: 0;
+  width: 76px;
+  height: 76px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  max-width: 100%;
+}
+#panel .clubTile.marked {
+  border-color: #ee5782;
+}
+#panel .clubTile small {
+  font-size: 11px;
+  color: #c44667;
+}
+#panel .clubHero {
+  background: linear-gradient(150deg, var(--paper), white);
+  border-radius: 24px;
+  border: 2px solid white;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  line-height: 1.3;
+}
+#panel .clubHero .portrait,
+#panel .heroPortrait .portrait {
+  width: 151px;
+  height: 151px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  margin: 0 auto;
+}
+#panel .clubHero span {
+  color: #f33964;
+  letter-spacing: 3px;
+  font-size: 22px;
+}
+#panel .companion {
+  background: #347969;
+  color: white;
+}
+@media (max-width: 440px) {
+  #panel .clubTile {
+    font-size: 11.5px;
+  }
+  #panel .clubTile small {
+    font-size: 10px;
+  }
+  #panel .clubTile .portrait {
+    width: 62px;
+    height: 62px;
+  }
+  .clubGrid {
+    gap: 5px;
+  }
+}

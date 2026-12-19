@@ -1,5 +1,6 @@
 const icons = {
-  lulu: '<path fill="#ffdcaf" d="M18 22C6 12-1 46 8 47q8 1 12-18m26-7c12-10 19 24 10 25q-8 1-12-18"/><ellipse fill="#ffe1bc" cx="32" cy="34" rx="23" ry="20"/><ellipse fill="#fff3da" stroke="none" cx="32" cy="42" rx="10" ry="7"/><path d="M22 32v4m20-4v4" stroke-width="4"/><path stroke="#ff9b9a" stroke-width="4" d="M16 40h3m26 0h3"/><path d="M30 38h4m-6 4q2 2 4-2 2 4 4 2" stroke-width="2"/><path fill="#66d2a8" d="M32 16Q12 12 20 5q7-2 12 11 8-15 14-10 4 8-14 10"/><path fill="#ff6684" d="M27 8a5 5 0 0 1 10 0q11 0 5 8 2 9-10 5-10 4-10-5-6-8 5-8"/><circle fill="#ffdc65" cx="32" cy="14" r="4"/>',
+  kitty:
+    '<g stroke="#362632" stroke-width="2.35"><path fill="white" d="M7 34Q7 28 10 23Q8 14 11 10Q14 8 23 14Q31 12 40 14Q51 8 53 10Q56 13 54 24Q58 30 57 37Q56 54 32 54Q7 54 7 34Z"/><path d="M14 33 3 31m11 7L3 39m13 4L6 47m44-14 11-2m-11 7 11 1m-13 4 10 4"/><path stroke-width="4.1" d="M20 33v2m24-2v2"/><ellipse cx="32" cy="38" rx="3" ry="2" fill="#ffca1a" stroke-width="1.6"/><g transform="rotate(19 46 16)" fill="var(--bow,#f41440)"><path d="M46 16Q31-1 32 16Q31 30 46 16Q61 30 60 16Q61 0 46 16Z"/><circle cx="46" cy="16" r="5"/></g></g>',
   heart:
     '<path fill="#ff6387" stroke="#d43e63" d="M32 56S6 41 6 23C6 7 25 4 32 17 39 4 58 7 58 23q0 16-26 33Z"/><path stroke="white" stroke-width="5" d="M15 24q0-6 6-6"/>',
   apple:

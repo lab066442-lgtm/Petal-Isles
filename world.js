@@ -1,3 +1,4 @@
+import { ribbon } from './friends.js'
 import {
   T,
   V,
@@ -38,10 +39,10 @@ import {
 import { actor } from './cast.js'
 import { districts, newZones } from './districts.js'
 export const zones = [
-  ['قرية التفاح', 0, 11],
-  ['غابة الفطر', -42, 7],
-  ['مقهى الغيم', -35, -32],
-  ['بحيرة السكّر', 42, 12],
+  ['قرية هيلو كيتي', 0, 11],
+  ['غابة ماريلاند', -42, 7],
+  ['مقهى سينامورول', -35, -32],
+  ['بركة الدونات', 42, 12],
   ['مدينة الأضواء', 35, -32],
   ['برج الأمنيات', 0, -48],
   ...newZones,
@@ -373,6 +374,31 @@ export function world(scene, models = {}) {
     }
   }
   house(-8, -4, roof, 0.29)
+  const entrance = group(land, 0, 0, 2.29)
+  for (let i of [-1, 1]) {
+    const side = group(entrance, i * 3.11, 0, 0)
+    ribbon(group(side, 0, 2.19, 0.373), 0xf91847, 1.36).rotation.z = 0.17 * i
+    for (let j = 0; j < 3; j++) {
+      const color = [0xff8fb7, 0xffcf5c, 0xffede7][j]
+      const x = i * (0.73 + j * 0.481),
+        y = 3.91 + sin(j * 2.52) * 0.681
+      tube(
+        side,
+        cream,
+        [
+          [0, 1.68, 0],
+          [x * 0.457, 2.629, -0.163],
+          [x, y, -0.21],
+        ],
+        0.018,
+      )
+      ball(side, color, x, y, -0.218, 0.413, 0.522, 0.397, 24)
+      shape(side, white, 'heart', x, y, 0.179, 0.157)
+    }
+  }
+  ribbon(group(land, -6.98, 5.24, -0.745), 0xf51642, 2.07).rotation.y = 0.29
+  ribbon(group(land, 0, 5.072, 0.025), 0xf31d47, 2.45)
+
   house(8, -4, 0xf77796, -0.29, true)
   house(-16, -17, 0xe68658, 0.42, false, 'star', 0.73)
   house(16, -17, teal, -0.42, false, 'heart', 0.73)

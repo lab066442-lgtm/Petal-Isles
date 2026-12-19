@@ -1,3 +1,5 @@
+import { makeAlbum } from './album.js'
+import { mail, rank } from './club.js'
 import './style.css'
 import './icons.js'
 import { newInn, guests, recipes, dishCount } from './hospitality.js'
@@ -92,8 +94,9 @@ function button(label, cb, cls = '', p = panel) {
   return b
 }
 function portrait(id) {
-  if (!portraits.has(id)) portraits.set(id, game.portrait(id))
-  return '<img class="portrait" alt="" src="' + portraits.get(id) + '">'
+  const cacheKey = id || 'hero' + state.style
+  if (!portraits.has(cacheKey)) portraits.set(cacheKey, game.portrait(id))
+  return '<img class="portrait" alt="" src="' + portraits.get(cacheKey) + '">'
 }
 function talk(id, line, label = 'إلى اللقاء', cb = () => {}) {
   modal(cast[id][0], true)
@@ -143,6 +146,7 @@ const market = setupMarket({
   audioFX,
   npc,
   cafe: () => cafe.home(),
+  friends: () => friends.album(),
 })
 const cafe = setupCafe({
   state,
@@ -161,6 +165,25 @@ const cafe = setupCafe({
   audioFX,
   npc,
   market,
+  friendCard: (id) => friends.card(id),
+})
+const friends = makeAlbum({
+  state,
+  game,
+  modal,
+  button,
+  add,
+  save,
+  refresh,
+  close,
+  travel,
+  portrait,
+  talk,
+  cafe,
+  wardrobe,
+  toast,
+  audioFX,
+  npc,
 })
 el('cafe').onclick = cafe.home
 new ResizeObserver(() => hud.style.setProperty('--shopWidth', el('shop').offsetWidth + 'px')).observe(
@@ -277,17 +300,20 @@ function travelMenu() {
   add('small', 'تُفتح وجهات السفر السريع عند زيارتها لأول مرة.')
 }
 function wardrobe() {
-  modal('حقيبة لوزة')
-  add('p', 'لون الزهرة والحقيبة')
+  modal('هيلو كيتي')
+  add('div', portrait(0), 'heroPortrait')
+  button('ألبوم الأصدقاء والطلبات', friends.album, 'primary')
+  add('p', 'لون الفيونكة')
   let sw = add('div', '', 'split')
   costumes.forEach((c, i) =>
     button(
       '<i class="dot" style="background:#' +
         c.toString(16) +
         '"></i>' +
-        ['توتي', 'وردي', 'ذهبي', 'برقوقي'][i],
+        ['أحمر كلاسيكي', 'وردي', 'ذهبي', 'كورومي'][i],
       () => {
         state.style = i
+        updateBow()
         save()
         wardrobe()
       },
@@ -305,6 +331,10 @@ function wardrobe() {
   let row = add('div', '', 'split')
   for (let [id, cost] of [
     [0, 0],
+    ...Object.keys(mail)
+      .map(Number)
+      .filter((id) => rank(h, id) > 0)
+      .map((id) => [id, 0]),
     [4, 3],
     [15, 8],
     [16, 14],
@@ -370,9 +400,14 @@ el('sound').onclick = () => {
   save()
 }
 el('map').onclick = el('location').onclick = travelMenu
-el('avatar').onclick = el('wardrobe').onclick = wardrobe
+function updateBow() {
+  el('avatar').style.setProperty('--bow', '#' + costumes[state.style].toString(16))
+}
+updateBow()
+el('wardrobe').onclick = wardrobe
+el('avatar').onclick = friends.album
 const deliveries = [9, 10, 5]
-const titles = ['فطيرة الصداقة', 'مذكّرة حِبر', 'طلب فوق الغيم', 'نجمة الأمنيات', 'مهرجان البتلات']
+const titles = ['فطيرة الصداقة', 'مذكّرة كورومي', 'طلب فوق الغيم', 'نجمة الأمنيات', 'مهرجان البتلات']
 const chapter = () =>
   state.step <= 3 ? 0 : state.step <= 5 ? 1 : state.step <= 9 ? 2 : state.step === 10 ? 3 : 4
 const count = (type) => items.filter((o) => o.type === type && state.found.includes(o.key)).length
@@ -396,17 +431,17 @@ const progress = () =>
   ][state.step]
 const goals = () =>
   [
-    'تحدّث مع توتة عند المخبز',
+    'تحدّث مع بوشاكو عند المخبز',
     'اجمع تفاح البستان الذهبي  ' + count('gold') + ' / 5',
-    'اخبز الفطيرة مع توتة',
+    'اخبز الفطيرة مع بوشاكو',
     'وزّع دعوات المهرجان  ' + state.invited.length + ' / 3',
     'اجمع صفحات المذكّرة  ' + count('page') + ' / 3',
-    'سلّم الصفحات إلى حِبر',
-    'قابل نسمة عند مقهى الغيم',
+    'سلّم الصفحات إلى كورومي',
+    'قابل سينامورول عند مقهى سينامورول',
     'اقفز لجمع نجوم القرفة  ' + count('spice') + ' / 5',
-    'ارجع إلى نسمة لاستلام الطلب',
-    'أوصل الطلب إلى قشطة · ' + Math.ceil(seconds) + ' ث',
-    'تسلّق البرج وتحدّث مع شهاب',
+    'ارجع إلى سينامورول لاستلام الطلب',
+    'أوصل الطلب إلى بوم بوم بورين · ' + Math.ceil(seconds) + ' ث',
+    'تسلّق البرج وتحدّث مع كيكي',
     'اكتشف الجزر وأكمل المهام الجانبية',
   ][state.step]
 function destination() {
@@ -414,6 +449,7 @@ function destination() {
     const [, x, z] = zones[state.route]
     return { x, z, y: 0 }
   }
+  if (friends.active()) return npc(h.seek)
   if (cafeTrack()) return npc(guests[h.track].id)
   if (market.track()) return market.objective()
   const next = game.checkpointPad?.index ?? -1
@@ -443,6 +479,12 @@ function destination() {
   }
 }
 function hudGoal() {
+  if (friends.active()) {
+    el('chapter').textContent = 'ألبوم الأصدقاء'
+    el('goal').textContent = 'قابل ' + cast[h.seek][0] + ' · ' + zones[mail[h.seek][0]][0]
+    el('meter').firstChild.style.width = '0%'
+    return
+  }
   if (cafeTrack()) {
     const i = h.track
     el('chapter').textContent = 'دفتر الغروب'
@@ -480,6 +522,7 @@ function refresh() {
 }
 function advance(step) {
   h.track = -1
+  h.seek = 0
   state.market.tracking = false
   state.route = null
   state.step = step
@@ -498,30 +541,32 @@ function sideDone(id) {
   toast('أنهيت مهمة جانبية وربحت ٤ قلوب')
 }
 el('quest').onclick = () => {
+  if (friends.active()) return friends.card(h.seek)
   if (cafeTrack()) return cafe.guest(h.track)
   if (market.track() && state.route == null) return market.orders()
   modal('دفتر الرحلة')
+  button('ألبوم الأصدقاء', friends.album)
   button('دفتر الغروب · ' + h.chapter + ' / 6', cafe.home)
   button('قصة المنارة · ' + state.market.mission + ' / 6', market.orders, 'primary')
   add('p', titles[chapter()] + '<br>' + goals())
   add(
     'small',
     [
-      'ابحث عن توتة أمام النافورة. تجد التفاح الذهبي خلف شجرة الزهر قرب اللافتة. توزّع الدعوات على قشطة في البحيرة ونبض في المدينة وسُكّر في الغابة.',
-      'الصفحات بين بيوت الفطر. ابحث عن صاحب القبعة البنفسجية بعد جمعها.',
-      'ابدأ من الغيمة المنخفضة شرق المقهى واصعد بالتتابع. بعد جمع النجوم ارجع إلى نسمة، ثم اركض عبر المدينة نحو البحيرة.',
-      'اقفز من حافة كل منصة باتجاه التالية. إن تعثّرت استخدم زر الرجوع أو R. ينتظرك شهاب بجانب المرصد.',
+      'ابحث عن بوشاكو أمام النافورة. تجد التفاح الذهبي خلف شجرة الزهر قرب اللافتة. توزّع الدعوات على بوم بوم بورين في البحيرة وبادتز مارو في المدينة وماي ميلودي في الغابة.',
+      'الصفحات بين بيوت الفطر. ابحث عن كورومي ذات القبعة السوداء بعد جمعها.',
+      'ابدأ من الغيمة المنخفضة شرق المقهى واصعد بالتتابع. بعد جمع النجوم ارجع إلى سينامورول، ثم اركض عبر المدينة نحو البحيرة.',
+      'اقفز من حافة كل منصة باتجاه التالية. إن تعثّرت استخدم زر الرجوع أو R. ينتظرك كيكي بجانب المرصد.',
       'تستطيع العودة إلى الساحة للاحتفال مرة أخرى.',
     ][chapter()],
   )
   add('p', 'مهام جانبية')
   add(
     'small',
-    (state.side.includes(2) ? '✓ ' : '') + 'سلة بندق · اجمع ٣ تفاحات حمراء وتحدث معه عند البستان.',
+    (state.side.includes(2) ? '✓ ' : '') + 'سلة تشوكوكات · اجمع ٣ تفاحات حمراء وتحدث معه عند البستان.',
   )
   add(
     'small',
-    (state.side.includes(8) ? '✓ ' : '') + 'جسر ندى · اجمع ٨ قلوب وقابل ندى على جزيرة الدونات.',
+    (state.side.includes(8) ? '✓ ' : '') + 'جسر كيروبي · اجمع ٨ قلوب وقابل كيروبي على جزيرة الدونات.',
   )
   if (state.step === 11) button('احتفال في القرية', celebrate, 'primary')
   button('العودة للّعب', close)
@@ -530,10 +575,10 @@ const greetings = [
   '',
   'رائحة التفاح تملأ المكان!',
   'كل ثمرة هنا لها حكاية.',
-  'تتساقط البتلات حتى عندما تنام الأشجار.',
+  'أغلقتُ دفتر الحسابات. حان وقت الغناء بأعلى صوت!',
   'كم أحبّ القفز بين الأزهار!',
   'أحاول صنع حلوى لا تذوب في الجيب.',
-  'أكتب مذكراتي بريشة من جناحي.',
+  'أكتب أسراري بالحبر الوردي. إياك أن تخبري ماي ميلودي!',
   'الغيوم اليوم مثالية للقفز.',
   'هل تظنّ أن الجزيرة صالحة للأكل؟',
   'تحت المظلّة مكان لك دائمًا.',
@@ -553,17 +598,18 @@ function use() {
   if (nearby.id >= 17) return market.visit(nearby.id)
   const id = nearby.id,
     s = state.step
+  friends.meet(id)
   if (id === 1 && s === 0)
     return talk(
       id,
-      'يا لوزة، وعدت القرية بفطيرة تكفي الجميع، ونسيت التفاح! اجمعي لي خمس تفاحات ذهبية من البستان وراء اللافتة.',
+      'يا هيلو كيتي، وعدت القرية بفطيرة تكفي الجميع، ونسيت التفاح! اجمعي لي خمس تفاحات ذهبية من البستان وراء اللافتة.',
       'إلى البستان',
       () => advance(1),
     )
   if (id === 1 && s === 2)
     return talk(
       id,
-      'تشمّين القرفة؟ بقي أن نفرد العجين ونزيّن الفطيرة. خذي معها دعوات قشطة ونبض وسُكّر.',
+      'تشمّين القرفة؟ بقي أن نفرد العجين ونزيّن الفطيرة. خذي معها دعوات بوم بوم بورين وبادتز مارو وماي ميلودي.',
       'نخبز سويًا',
       () => {
         baking = 1.65
@@ -575,7 +621,7 @@ function use() {
     return talk(
       id,
       id === 5
-        ? 'دعوة لي؟ شكرًا! كنت أهوّي الفطيرة بدفتر حِبر فطارت ثلاث صفحات. ساعديني قبل أن يكتشف الأمر!'
+        ? 'دعوة لي؟ شكرًا! كنت أهوّي الفطيرة بدفتر كورومي فطارت ثلاث صفحات. ساعديني قبل أن تكتشف الأمر!'
         : id === 9
           ? 'فطيرة؟ سآتي ومعي عصير التفاح. اتركي لي قطعة من الطرف!'
           : 'سأحضر مكبّرات الصوت! هل تفضّلون رقصة التفاحة أم رقصة الملعقة؟',
@@ -586,7 +632,7 @@ function use() {
         if (!pending().length)
           talk(
             5,
-            'طارت ثلاث صفحات من دفتر حِبر بين بيوت الفطر. نحتاجها قبل أن يبدأ الحفل.',
+            'طارت ثلاث صفحات من دفتر كورومي بين بيوت الفطر. نحتاجها قبل أن يبدأ الحفل.',
             'لنبحث عنها',
             () => advance(4),
           )
@@ -600,7 +646,7 @@ function use() {
   if (s === 5 && id === 6)
     return talk(
       id,
-      'ظننت أن سُكّر قرأت سرّي! كنت أتدرّب على كتابة «آسف» بعد أن أكلت قطع الحلوى كلها. سأتقاسم معها آخر قطعة. نسمة تنتظرك فوق التل.',
+      'ظننت أن ماي ميلودي قرأت سرّي! كنت أتدرّب على كتابة «آسفة» بعد أن أكلت معظم قطع الحلوى. سأتقاسم معها آخر قطعة. سينامورول ينتظرك فوق التل.',
       'نحو المقهى',
       () => advance(6),
     )
@@ -614,7 +660,7 @@ function use() {
   if (s === 8 && id === 7)
     return talk(
       id,
-      'طلب قشطة جاهز! لديك ٦٠ ثانية قبل أن يبرد. اركضي إلى حديقة البحيرة، والسفر السريع متوقف أثناء السباق.',
+      'طلب بوم بوم بورين جاهز! لديك ٦٠ ثانية قبل أن يبرد. اركضي إلى حديقة البحيرة، والسفر السريع متوقف أثناء السباق.',
       'ابدأ التوصيل',
       () => {
         seconds = 60
@@ -624,14 +670,14 @@ function use() {
   if (s === 9 && id === 9)
     return talk(
       id,
-      'وصل دافئًا! بقيت أمنية واحدة. اصعدي برج النجوم عند نهاية الطريق الشمالي وقابلي شهاب ووهج.',
+      'وصل دافئًا! بقيت أمنية واحدة. اصعدي برج النجوم عند نهاية الطريق الشمالي وقابلي كيكي ولالا.',
       'نحو النجوم',
       () => advance(10),
     )
   if (s === 10 && (id === 12 || id === 13) && game.checkpointPad?.index === 13)
     return talk(
       id,
-      'أيقظتِ النجمة! أنا ووهج نعرف أمنيتك… أن يجتمع كل الأصدقاء على مائدة واحدة.',
+      'أيقظتِ النجمة! نحن نعرف أمنيتك… أن يجتمع كل الأصدقاء على مائدة واحدة.',
       'أطلِق الألعاب النارية',
       () => {
         state.hearts += 15
@@ -652,6 +698,7 @@ function use() {
           sideDone(8),
         )
       : talk(id, 'عودي ومعك ثمانية قلوب لتفوزي بجائزة الجسر.')
+  if (mail[id]) return talk(id, greetings[id], 'عرض بطاقة الصداقة', () => friends.card(id))
   talk(id, greetings[id])
 }
 function celebrate() {
@@ -659,10 +706,11 @@ function celebrate() {
   travel(0)
   festive = true
   actors.forEach((a, j) => {
-    const angle = (j * TAU) / actors.length
+    const inner = j < 13
+    const angle = inner ? (j * TAU) / 13 : ((j - 13) * TAU) / (actors.length - 13)
     a.home = [a.x, a.y, a.z]
-    a.x = 3.72 * sin(angle)
-    a.z = 4.66 + 2.07 * cos(angle)
+    a.x = (inner ? 3.83 : 6.37) * sin(angle)
+    a.z = 4.96 + (inner ? 2.34 : 3.91) * cos(angle)
     a.y = 0
     a.root.position.set(a.x, 0, a.z)
     a.shade.position.set(a.x, 0.08, a.z)
@@ -707,7 +755,7 @@ function update(dt) {
     if (seconds <= 0) {
       state.step = 8
       travel(2)
-      toast('برد الطلب! تحدّث مع نسمة للمحاولة مجددًا')
+      toast('برد الطلب! تحدّث مع سينامورول للمحاولة مجددًا')
       audioFX.play('fail')
     }
   }
@@ -776,6 +824,8 @@ function loop(now) {
 }
 travel(state.step === 8 ? 2 : state.place)
 el('toast').hidden = true
+game.player.root.rotation.y = 0
+game.react(false)
 game.draw(0.016, 0, target, false)
 el('loading').hidden = true
 hud.hidden = false

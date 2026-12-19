@@ -154,3 +154,48 @@ test('An hour away refills the bakery between chef cycles just like online play'
   collectCash(offline)
   assert.equal(offline.earned, offline.inn.revenue)
 })
+
+import { circle, mail, connect, affection, rank } from './club.js'
+import { sendMeal, bonus } from './hospitality.js'
+
+test('Meet all twelve, dispatch three orders each, cap repeat bonuses and keep rewards after a franchise', () => {
+  const s = start(),
+    h = s.inn
+  for (const id of circle) {
+    const k = mail[id][1]
+    h.dishes[k] = [4, 1, 1]
+    assert.equal(sendMeal(s, id), null)
+    assert.ok(connect(h, id))
+    assert.equal(connect(h, id), false)
+    for (let n = 1; n <= 3; n++) {
+      assert.equal(sendMeal(s, id).n, n)
+      assert.equal(rank(h, id), n)
+    }
+    assert.equal(dishCount(h, k), 0)
+    assert.equal(sendMeal(s, id), null)
+  }
+  assert.equal(affection(h), 36)
+  assert.ok(Math.abs(bonus(h) - 1.36) < 1e-6)
+  assert.equal(h.revenue, s.earned)
+  s.mission = 6
+  s.levels.fill(5)
+  s.coins = 1e5
+  assert.ok(franchise(s))
+  assert.equal(affection(s.inn), 36)
+})
+test('Assistant locks both pending cafe guest and tracked friend portions', () => {
+  const s = start(),
+    h = s.inn
+  connect(h, 1)
+  h.request = 1
+  h.team[2] = true
+  h.dishes[0] = [3, 1, 1]
+  accrue(s, 180000)
+  assert.equal(dishCount(h, 0), 2)
+  assert.equal(h.sales, 3)
+  assert.ok(sendMeal(s, 1))
+  assert.equal(h.request, 0)
+  assert.equal(sendMeal(s, 1), null)
+  assert.ok(serveGuest(s, 0))
+  assert.equal(h.chapter, 1)
+})

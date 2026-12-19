@@ -56,6 +56,7 @@ export function setupMarket({
   audioFX,
   npc,
   cafe,
+  friends,
 }) {
   const s = state.market,
     pads = game.map.plots,
@@ -99,7 +100,10 @@ export function setupMarket({
   const track = () => s.tracking && canTrack()
   function setTrack(next) {
     s.tracking = next
-    if (next) s.inn.track = -1
+    if (next) {
+      s.inn.track = -1
+      s.inn.seek = 0
+    }
 
     state.route = null
     refresh()
@@ -137,7 +141,7 @@ export function setupMarket({
     after?.()
   }
   function header(tab) {
-    modal('تايكون البتلات')
+    modal('تايكون هيلو كيتي')
     bindings = []
     const bar = add('div', '', 'bank')
     lastPanel = bar
@@ -164,6 +168,7 @@ export function setupMarket({
   }
   function list() {
     header(0)
+    button('طلبات أصدقاء هيلو كيتي', friends, 'friendOrders')
     const box = add('div', '', 'shopRows')
     shops.forEach((shop, i) => {
       const b = button(

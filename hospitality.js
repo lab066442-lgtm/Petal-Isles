@@ -1,3 +1,4 @@
+import { mail, rank, affection, reserved } from './club.js'
 export const orchard = [
   { name: 'فراولة', seconds: 16, color: 0xf64b73 },
   { name: 'عسل', seconds: 25, color: 0xfcb537 },
@@ -95,6 +96,9 @@ export const staff = [
 export function newInn(now = Date.now()) {
   return {
     stamp: now,
+    buddies: {},
+    request: 0,
+    seek: 0,
     garden: [6, 4, 4],
     ready: [2, 2, 2],
     fractions: [0, 0, 0],
@@ -140,7 +144,11 @@ export const unlocked = (s, i) => recipes[i].shop === -1 || s.levels[recipes[i].
 export const pantry = (s) => [...s.inn.garden, s.stock[0], s.stock[1], s.stock[3]]
 export const dishCount = (h, i) => h.dishes[i].reduce((a, b) => a + b, 0)
 export const bonus = (h) =>
-  1 + 0.08 * (h.level - 1) + 0.05 * h.decor.filter(Boolean).length + 0.04 * (rating(h) - 1)
+  1 +
+  0.01 * affection(h) +
+  0.08 * (h.level - 1) +
+  0.05 * h.decor.filter(Boolean).length +
+  0.04 * (rating(h) - 1)
 export const dishPrice = (h, i, q = 0) => Math.round(recipes[i].price * bonus(h) * [1, 1.32, 1.7][q])
 export const special = (h) => h.day % recipes.length
 export const dayKey = (now) => Math.floor((now + 10800000) / 86400000)
@@ -301,8 +309,8 @@ export function tickInn(s, now, keep, restock) {
     if (h.team[1] && canMake(s, i) && canSpare(s, i, keep)) makeBatch(s, i, 1, 0)
     if (h.team[2]) {
       for (let k = 0; k < 6; k++) {
-        const reserved = k === h.track || k === h.chapter ? 1 : 0
-        if (dishCount(h, k) > reserved) {
+        const held = reserved(h, k) + (k === h.track || k === h.chapter ? 1 : 0)
+        if (dishCount(h, k) > held) {
           const cash = consume(h, k, 1, false)
           h.drawer += cash
           h.revenue += cash
@@ -311,4 +319,22 @@ export function tickInn(s, now, keep, restock) {
       }
     }
   }
+}
+
+export function sendMeal(s, id) {
+  const h = s.inn,
+    n = rank(h, id) + 1
+  if (!mail[id] || n < 1 || n > 3) return null
+  const k = mail[id][1]
+  if (dishCount(h, k) < n) return null
+  const tip = n * 55
+  const cash = consume(h, k, n, true) + tip
+  h.buddies[id] = n
+  h.tips += tip
+  h.served += n
+  h.revenue += cash
+  s.coins += cash
+  s.earned += cash
+  if (h.request === id) h.request = 0
+  return { cash, n }
 }

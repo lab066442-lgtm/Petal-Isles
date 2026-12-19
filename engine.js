@@ -116,6 +116,7 @@ export function engine(input, state, models) {
     input.reset()
     if (!keep) checkpoint = null
     petGroup.position.copy(pos)
+    petGroup.position.x += 1.31
   }
   function retry() {
     if (!checkpoint) return
@@ -326,6 +327,7 @@ export function engine(input, state, models) {
     marker.style.top = y + 'px'
     marker.lastElementChild.textContent = Math.ceil(Math.hypot(d, target.y - pos.y)) + ' م'
   }
+  const petModels = new Map()
   function draw(dt, t, target, festive) {
     map.animate(t, pos, state.market)
     cameraStep(dt)
@@ -333,7 +335,7 @@ export function engine(input, state, models) {
     working -= dt
     player.tray.visible = state.step === 3 || state.step === 9 || (working > 0 && state.step === 2)
     player.diadem.visible = state.market.mission >= 6 && state.crown !== false
-    player.trim.visible = !player.diadem.visible
+    player.trim.visible = true
     player.accent.color.set(costumes[state.style])
     player.animate(
       dt,
@@ -349,8 +351,12 @@ export function engine(input, state, models) {
     if (petId !== state.pet) {
       petGroup.clear()
       petId = state.pet
-      pet = petId ? actor(petGroup, petId, 0.51) : null
+      if (petId && !petModels.has(petId)) petModels.set(petId, actor(null, petId, 0.51))
+      pet = petModels.get(petId)
+      if (pet) petGroup.add(pet.root)
+      petGroup.rotation.y = 0
       petGroup.position.copy(pos)
+      petGroup.position.x += 1.31
     }
     if (pet) {
       const a = petGroup.position,
@@ -359,7 +365,7 @@ export function engine(input, state, models) {
         petGroup.rotation.y = Math.atan2(pos.x - a.x, pos.z - a.z)
         a.lerp(pos, min(1, (dt * 6 * (d - 1.46)) / d))
       }
-      a.y = damp(a.y, max(floor(a.x, a.z), pos.y), 10, dt)
+      a.y = damp(a.y, max(floor(a.x, a.z), pos.y) + (petId === 7 ? 0.51 + 0.087 * sin(3 * t) : 0), 10, dt)
       pet.animate(dt, t, min(1, max(0, d - 1.4)))
     }
     const gardenFest = state.market.inn.party && hypot(pos.x + 33, pos.z - 61) < 22
@@ -434,7 +440,13 @@ export function engine(input, state, models) {
     const stage = new T.Scene(),
       a = actor(stage, id),
       cam = new T.PerspectiveCamera(32, 1, 0.1, 8)
-    cam.position.set(0, 1.44, 3.63)
+    cam.position.set(
+      0,
+      id === 11 ? 0.801 : id === 7 ? 1.328 : [1, 5, 6].includes(id) ? 1.23 : 1.115,
+      id === 7 ? 6.835 : [1, 5, 6].includes(id) ? 4.98 : 4.695,
+    )
+    a.animate(0.01, 0.06)
+    if (id === 0) a.accent.color.set(costumes[state.style])
     let light = new T.DirectionalLight(0xffefdd, 1.83)
     light.position.set(-3, 4, 5)
     stage.add(new T.HemisphereLight(0xffffff, 0xffe1cb, 2), light)
